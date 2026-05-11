@@ -1,12 +1,12 @@
 import pygame
 import subprocess
 import sys
-from main import Button
+from button import Button
 
 pygame.init()
 WIDTH, HEIGHT = 800, 600
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-
+#Maki, baggrund
 bg1 = pygame.image.load("Background.png")
 bg2 = pygame.image.load("Background2.png")
 bg3 = pygame.image.load("Background3.jpg")
@@ -18,6 +18,8 @@ bg3 = pygame.transform.scale(bg3, (WIDTH, HEIGHT))
 current_bg = bg1
 bg_index = 0
 backgrounds = [bg1, bg2, bg3]
+
+difficulty = "Medium"
 
 pygame.display.set_caption("HoopShoot")
 fps = 60
@@ -87,12 +89,27 @@ while run:
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
 
             if play_button.check_click():
-                subprocess.Popen([sys.executable, "game.py"])
+                subprocess.Popen([sys.executable, "game.py", difficulty, str(bg_index)])
+                
+                run = False
+
 
             elif change_difficulty_button.check_click():
-                print("Change difficulty clicked")
 
-            elif change_background_button.check_click():
+                if difficulty == "Easy":
+                    difficulty = "Medium"
+                    print("Difficulty:", difficulty)
+                    
+                elif difficulty == "Medium":
+                    difficulty = "Hard"
+                    print("Difficulty:", difficulty)
+                    
+                else:
+                    difficulty = "Easy"
+
+                    print("Difficulty:", difficulty)
+
+        elif change_background_button.check_click():
                 bg_index += 1
                 if bg_index >= len(backgrounds):
                     bg_index = 0

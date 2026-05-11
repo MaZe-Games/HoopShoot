@@ -3,21 +3,67 @@ import pygame
 import math
 import subprocess
 import sys
-from menu import Button
+
+difficulty = "Medium"
+bg_index = 0
+
+if len(sys.argv) > 1:
+    difficulty = sys.argv[1]
+
+if len(sys.argv) > 2:
+    bg_index = int(sys.argv[2])
+
+from button import Button
 
 pygame.init()
 WIDTH, HEIGHT = 800, 600
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
+
+bg1 = pygame.image.load("Background.png")
+bg2 = pygame.image.load("Background2.png")
+bg3 = pygame.image.load("Background3.jpg")
+
+bg1 = pygame.transform.scale(bg1, (WIDTH, HEIGHT))
+bg2 = pygame.transform.scale(bg2, (WIDTH, HEIGHT))
+bg3 = pygame.transform.scale(bg3, (WIDTH, HEIGHT))
+
+backgrounds = [bg1, bg2, bg3]
+current_bg = backgrounds[bg_index]
+
 pygame.display.set_caption("Menu")
 fps = 60
 timer = pygame.time.Clock()
 
+if difficulty == "Easy":
+    BALL_SIZE = 30
+    HOOP_WIDTH = 600
+    HOOP_HEIGHT = 300
+
+elif difficulty == "Hard":
+    BALL_SIZE = 50
+    HOOP_WIDTH = 400
+    HOOP_HEIGHT = 200
+
+else:  # Medium
+    BALL_SIZE = 40
+    HOOP_WIDTH = 500
+    HOOP_HEIGHT = 250
+
+
 BALL_SPRITE = pygame.image.load("bball.png").convert_alpha()
-BALL_SPRITE = pygame.transform.smoothscale(BALL_SPRITE, (40, 40))
+BALL_SPRITE = pygame.transform.smoothscale(
+    BALL_SPRITE,
+    (BALL_SIZE, BALL_SIZE)
+)
 
 HOOP_SPRITE = pygame.image.load("hoop_no_bg.png").convert_alpha()
-HOOP_SPRITE = pygame.transform.smoothscale(HOOP_SPRITE, (500, 250))
+HOOP_SPRITE = pygame.transform.smoothscale(
+    HOOP_SPRITE,
+    (HOOP_WIDTH, HOOP_HEIGHT)
+)
+
 HOOP_SPRITE = pygame.transform.flip(HOOP_SPRITE, True, False)
+
 
 HOOP_X, HOOP_Y = 560, 180
 BACKBOARD = pygame.Rect(HOOP_X + 50, HOOP_Y - 40, 10, 80)
@@ -42,7 +88,7 @@ class Ball:
         self.start_y = y
         self.x = float(x)
         self.y = float(y)
-        self.radius = 20
+        self.radius = BALL_SIZE // 2
         self.velocity_x = 0
         self.velocity_y = 0
         self.gravity = 0.4
@@ -124,7 +170,7 @@ while running:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mx, my = event.pos
             if menu_button.button.collidepoint(mx, my):
-                subprocess.Popen([sys.executable, "menu.py"])
+                subprocess.Popen([sys.executable, "menu.py", difficulty])
                 running = False
             elif state == IDLE and ball.contains_point(mx, my):
                 state = HOLDING
@@ -170,7 +216,7 @@ while running:
 
 
 
-    screen.fill("white")
+    screen.blit(current_bg, (0, 0))
     ball.draw(screen)
     menu_button.draw(screen)
     draw(screen)
